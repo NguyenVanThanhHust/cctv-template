@@ -1,0 +1,44 @@
+# Stream relay configuration: one RTSP input -> many RTSP outputs.
+# ${VAR} / ${VAR:-default} are expanded from the environment (.env), so keep
+# camera passwords out of this file. Special characters in passwords must be
+# URL-encoded (e.g. '@' -> %40).
+#
+# Every input and output is served at rtsp://<host>:<RTSP_PORT>/<name>
+
+# Optional. Leave read_user empty to allow anonymous reading.
+# Publishing is always restricted to localhost (the relay itself).
+auth:
+  read_user: ${RELAY_READ_USER:-}
+  read_pass: ${RELAY_READ_PASS:-}
+
+streams:
+  - name: cam01                                   # raw input, re-served as-is
+    url: ${CAM01_URL:-rtsp://admin:password@192.168.1.64:554/Streaming/Channels/101}
+    transport: tcp                                # tcp | udp | automatic
+    on_demand: false                              # false = keep camera connected all the time
+
+    outputs:
+      # mode: copy -> no re-encode, near-zero CPU, same codec/resolution as the camera
+      - name: cam01_view
+        mode: copy
+
+      - name: cam01_record
+        mode: copy
+
+      # mode: transcode -> ffmpeg re-encodes (resize / fps / bitrate)
+      - name: cam01_ai
+        mode: transcode
+        width: 1280
+        height: 720            # omit width or height to keep aspect ratio
+        fps: 15
+        bitrate: 2M
+        codec: libx264         # libx264 | libx265
+        gop: 30                # keyframe interval in frames (default 2 * fps)
+        on_demand: true        # true = ffmpeg runs only while someone is reading
+
+      - name: cam01_sub
+        mode: transcode
+        width: 640
+        fps: 10
+        bitrate: 600k
+        on_demand: true

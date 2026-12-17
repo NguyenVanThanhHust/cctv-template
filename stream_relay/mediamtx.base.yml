@@ -1,0 +1,30 @@
+# Global MediaMTX settings. Paths and auth are generated from streams.yml
+# by render_config.py at container start -> /config/mediamtx.yml
+logLevel: info
+readTimeout: 10s
+writeTimeout: 10s
+writeQueueSize: 1024
+udpMaxPayloadSize: 1472
+
+authMethod: internal
+
+api: yes
+apiAddress: :9997
+metrics: yes
+metricsAddress: :9998
+
+rtsp: yes
+rtspTransports: [tcp, udp]
+rtspAddress: :8554
+rtpAddress: :8000
+rtcpAddress: :8001
+
+# Only RTSP output is needed; turn these on if you also want browser playback.
+rtmp: no
+hls: no
+webrtc: no
+srt: no
+playback: no
+
+pathDefaults:
+  record: no

@@ -1,0 +1,20 @@
+services:
+  stream-relay:
+    build: .
+    image: cctv/stream-relay:latest
+    container_name: stream-relay
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      RELAY_PUBLIC_HOST: ${RELAY_PUBLIC_HOST:-localhost}
+      RELAY_RTSP_PORT: ${RELAY_RTSP_PORT:-8554}
+    volumes:
+      - ./streams.yml:/config/streams.yml:ro
+    ports:
+      - "${RELAY_RTSP_PORT:-8554}:8554/tcp"
+      - "8000:8000/udp"            # RTP  (only for clients reading over UDP)
+      - "8001:8001/udp"            # RTCP
+      - "127.0.0.1:9997:9997/tcp"  # control API  (see note in Readme)
+      - "127.0.0.1:9998:9998/tcp"  # Prometheus metrics

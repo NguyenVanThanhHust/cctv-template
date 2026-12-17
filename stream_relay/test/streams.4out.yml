@@ -1,0 +1,11 @@
+# Test config: 1 camera -> 4 outputs for 4 DeepStream inputs.
+streams:
+  - name: cam01
+    url: ${CAM01_URL}
+    transport: tcp
+    on_demand: false
+    outputs:
+      - { name: cam01_out1, mode: copy }
+      - { name: cam01_out2, mode: copy }
+      - { name: cam01_out3, mode: transcode, width: 1280, height: 720, fps: 15, bitrate: 2M }
+      - { name: cam01_out4, mode: transcode, width: 1280, height: 720, fps: 15, bitrate: 2M }

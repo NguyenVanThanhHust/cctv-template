@@ -1,0 +1,26 @@
+# Model weights and TensorRT engines (GPU/TensorRT-version specific)
+*.engine
+*.onnx
+models/**/.*.engine.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Compiled artifacts
+*.so
+*.o
+
+# Secrets / env
+.env
+.env.*
+
+# Node
+node_modules/
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

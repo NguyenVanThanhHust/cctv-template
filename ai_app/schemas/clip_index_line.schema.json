@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cctv-template/ai_app/clip_index_line.schema.json",
+  "title": "One line of <output>/<camera>/clips_index.jsonl",
+  "type": "object",
+  "required": ["clip_id", "start_time", "end_time", "duration_sec", "num_frames",
+               "video", "metadata", "unique_objects_by_class"],
+  "additionalProperties": false,
+  "properties": {
+    "clip_id": { "type": "string" },
+    "start_time": { "type": "string", "format": "date-time" },
+    "end_time": { "type": "string", "format": "date-time" },
+    "duration_sec": { "type": "number", "minimum": 0 },
+    "num_frames": { "type": "integer", "minimum": 0 },
+    "video": { "type": "string", "description": "absolute path of the clip (container view)" },
+    "metadata": { "type": "string", "description": "absolute path of the clip JSON (container view)" },
+    "unique_objects_by_class": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": 1 }
+    }
+  }
+}

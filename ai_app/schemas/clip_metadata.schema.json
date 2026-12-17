@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "cctv-template/ai_app/clip_metadata.schema.json",
+  "title": "Clip metadata (schema_version 1)",
+  "description": "One file per clip: <clip_id>.json next to <clip_id>.mp4|.mkv",
+  "type": "object",
+  "required": ["schema_version", "clip_id", "camera", "video", "start_time", "end_time",
+               "duration_sec", "num_frames", "summary"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": { "const": 1 },
+    "clip_id": { "type": "string", "pattern": "^.+_[0-9]{8}_[0-9]{6}_[0-9]{5}$" },
+    "camera": {
+      "type": "object",
+      "required": ["name", "source_id", "uri"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" },
+        "source_id": { "type": "integer", "minimum": 0 },
+        "uri": { "type": "string", "description": "credentials masked as ***" }
+      }
+    },
+    "video": {
+      "type": "object",
+      "required": ["file", "path", "container", "codec", "width", "height", "size_bytes"],
+      "additionalProperties": false,
+      "properties": {
+        "file": { "type": "string" },
+        "path": { "type": "string", "description": "absolute path as seen by the ai_app process (inside the container)" },
+        "container": { "enum": ["mp4", "mkv"] },
+        "codec": { "const": "h264" },
+        "width": { "type": "integer", "minimum": 1 },
+        "height": { "type": "integer", "minimum": 1 },
+        "size_bytes": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "start_time": { "type": "string", "format": "date-time" },
+    "end_time": { "type": "string", "format": "date-time" },
+    "duration_sec": { "type": "number", "minimum": 0 },
+    "num_frames": { "type": "integer", "minimum": 0 },
+    "summary": {
+      "type": "object",
+      "required": ["unique_objects_by_class", "max_objects_in_frame", "has_objects", "tracks"],
+      "additionalProperties": false,
+      "properties": {
+        "unique_objects_by_class": {
+          "type": "object",
+          "additionalProperties": { "type": "integer", "minimum": 1 }
+        },
+        "max_objects_in_frame": { "type": "integer", "minimum": 0 },
+        "has_objects": { "type": "boolean" },
+        "tracks": { "type": "array", "items": { "$ref": "#/$defs/track" } }
+      }
+    },
+    "frames": {
+      "description": "present only when metadata_level = full",
+      "type": "array",
+      "items": { "$ref": "#/$defs/frame" }
+    }
+  },
+  "$defs": {
+    "bbox": {
+      "description": "[left, top, width, height] in clip pixels",
+      "type": "array",
+      "items": { "type": "number" },
+      "minItems": 4,
+      "maxItems": 4
+    },
+    "track": {
+      "type": "object",
+      "required": ["track_id", "class_id", "label", "first_seen_sec", "last_seen_sec",
+                   "num_frames", "max_confidence", "first_bbox", "last_bbox"],
+      "additionalProperties": false,
+      "properties": {
+        "track_id": { "type": ["integer", "null"] },
+        "class_id": { "type": "integer", "minimum": 0 },
+        "label": { "type": "string" },
+        "first_seen_sec": { "type": "number", "minimum": 0 },
+        "last_seen_sec": { "type": "number", "minimum": 0 },
+        "num_frames": { "type": "integer", "minimum": 1 },
+        "max_confidence": { "type": "number" },
+        "first_bbox": { "$ref": "#/$defs/bbox" },
+        "last_bbox": { "$ref": "#/$defs/bbox" }
+      }
+    },
+    "object": {
+      "type": "object",
+      "required": ["track_id", "class_id", "label", "confidence", "tracker_confidence", "bbox"],
+      "additionalProperties": false,
+      "properties": {
+        "track_id": { "type": ["integer", "null"] },
+        "class_id": { "type": "integer", "minimum": 0 },
+        "label": { "type": "string" },
+        "confidence": { "type": "number" },
+        "tracker_confidence": { "type": "number" },
+        "bbox": { "$ref": "#/$defs/bbox" }
+      }
+    },
+    "frame": {
+      "type": "object",
+      "required": ["index", "frame_num", "offset_sec", "timestamp", "objects"],
+      "additionalProperties": false,
+      "properties": {
+        "index": { "type": "integer", "minimum": 0 },
+        "frame_num": { "type": "integer", "minimum": 0 },
+        "offset_sec": { "type": "number", "minimum": 0 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "objects": { "type": "array", "items": { "$ref": "#/$defs/object" } }
+      }
+    }
+  }
+}

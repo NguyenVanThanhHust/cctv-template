@@ -1,0 +1,51 @@
+# CCTV clip recorder configuration.
+# Every key can be overridden from the CLI (see `python3 -m app.main --help`).
+
+# Input sources. Supported forms:
+#   rtsp://user:pass@host:554/stream   -> RTSP camera (auto reconnect)
+#   file:///abs/path/video.mp4          -> video file
+#   /abs/path/video.mp4                 -> video file (converted to file://)
+#   /dev/video0                         -> USB / V4L2 camera
+# `name` is used as the output sub-folder and in metadata (camera id).
+sources:
+  - name: cam01
+    uri: file:///opt/nvidia/deepstream/deepstream/samples/streams/sample_1080p_h264.mp4
+
+output:
+  dir: ./output                # clips land in <dir>/<camera>/<YYYYmmdd>/
+  clip_duration_sec: 10        # target length of each short clip
+  container: mp4               # mp4 | mkv  (mkv survives a crash/kill better)
+  metadata_level: full         # full = per-frame detections + summary; summary = tracks/counts only
+  draw_osd: false              # true = burn bboxes/labels into the saved clips
+
+encoder:
+  bitrate: 4000000             # bits/s per camera
+  # Keyframe interval in frames. Clips are cut on keyframes, so a clip is
+  # clip_duration minus up to one GOP. 0 = auto: camera.fps for V4L2 if set, else 15
+  # (= 0.5-0.6 s at 25/30 fps CCTV). Use ~fps/2 for low-fps cameras.
+  iframe_interval: 0
+
+streammux:
+  width: 1920
+  height: 1080
+  batched_push_timeout_us: 40000
+
+rtsp:
+  latency_ms: 200
+  reconnect_interval_sec: 10   # reconnect if no data for this long (0 = disabled)
+  reconnect_attempts: -1       # -1 = forever
+
+camera:                        # check modes: v4l2-ctl -d /dev/video0 --list-formats-ext
+  format: raw                  # raw (YUYV) | mjpeg  -- webcams usually need mjpeg for 30fps at 720p+
+  width: 1280
+  height: 720
+  fps: 0                       # 0 = camera default
+
+inference:
+  pgie_config: configs/pgie_yolov7.txt   # YOLOv7 COCO-80 (relative to ai_app/)
+  tracker_config: /opt/nvidia/deepstream/deepstream/samples/configs/deepstream-app/config_tracker_NvDCF_perf.yml
+  tracker_lib: /opt/nvidia/deepstream/deepstream/lib/libnvds_nvmultiobjecttracker.so
+  tracker_width: 960
+  tracker_height: 544
+
+gpu_id: 0

@@ -1,0 +1,4 @@
+output/
+models/
+**/*.so
+**/__pycache__
